@@ -1,0 +1,90 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Customer {
+  id           String         @id @default(uuid())
+  email        String         @unique
+  passwordHash String
+  name         String
+  createdAt    DateTime       @default(now())
+  orders       Order[]
+  skinLogs     SkinLogEntry[]
+}
+
+model Product {
+  id                 String       @id @default(uuid())
+  slug               String       @unique
+  name               String
+  role               String
+  tagline            String
+  description        String
+  priceCents         Int
+  step               Int
+  howToUse           String
+  exclusionRationale String
+  ingredients        Ingredient[]
+}
+
+model Ingredient {
+  id        String  @id @default(uuid())
+  productId String
+  name      String
+  inciName  String
+  purpose   String
+  included  Boolean @default(true)
+  rationale String
+  product   Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@index([productId])
+}
+
+model Order {
+  id           String   @id @default(uuid())
+  customerId   String
+  email        String
+  shippingName String
+  totalCents   Int
+  status       String   @default("confirmed")
+  createdAt    DateTime @default(now())
+  customer     Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([customerId])
+}
+
+model WaitlistEntry {
+  id                  String   @id @default(uuid())
+  email               String   @unique
+  monthsPostTreatment Int?
+  source              String   @default("guide")
+  createdAt           DateTime @default(now())
+}
+
+model VideoPost {
+  id              String @id @default(uuid())
+  title           String
+  timelineLabel   String
+  description     String
+  videoUrl        String
+  thumbnailUrl    String
+  durationSeconds Int
+  order           Int    @default(0)
+}
+
+model SkinLogEntry {
+  id             String   @id @default(uuid())
+  customerId     String
+  dayNumber      Int
+  reaction       String
+  note           String   @default("")
+  consentToShare Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  customer       Customer @relation(fields: [customerId], references: [id], onDelete: Cascade)
+
+  @@index([customerId])
+}
